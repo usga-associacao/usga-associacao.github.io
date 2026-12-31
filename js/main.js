@@ -669,7 +669,7 @@ async function carregarEventosPerfil(api, utilizadorId) {
   }
 
   if (!inscricoes || inscricoes.length === 0) {
-    container.innerHTML = '<p style="color:#999; text-align:center;">Ainda não se inscreveu em nenhum evento.</p>'
+    container.innerHTML = '<p style="color:#666; text-align:center;">Ainda não se inscreveu em nenhum evento.</p>'
     return
   }
 
@@ -686,8 +686,8 @@ async function carregarEventosPerfil(api, utilizadorId) {
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px; border:1px solid var(--border-color); border-radius:8px; flex-wrap:wrap;">
         <div style="min-width:0;">
-          <strong>${escapeHtml(evento?.titulo) || 'Evento'}</strong>${inscricao.evento_provas?.nome ? ` <span style="color:#777;">&middot; ${escapeHtml(inscricao.evento_provas.nome)}</span>` : ''}<br>
-          <span style="color:#999; font-size:13px;">${evento?.data_evento ? api.formatarData(evento.data_evento) : '-'}</span>
+          <strong>${escapeHtml(evento?.titulo) || 'Evento'}</strong>${inscricao.evento_provas?.nome ? ` <span style="color:#666;">&middot; ${escapeHtml(inscricao.evento_provas.nome)}</span>` : ''}<br>
+          <span style="color:#666; font-size:13px;">${evento?.data_evento ? api.formatarData(evento.data_evento) : '-'}</span>
         </div>
         <div>${badge}</div>
       </div>
@@ -717,15 +717,21 @@ async function configurarInscricaoEvento(api) {
     provas = data || []
   }
 
-  if (tituloEvento) tituloEvento.textContent = evento ? (evento.titulo || 'Evento') : 'Evento não encontrado'
+  if (!evento) {
+    mostrarEventoNaoEncontrado()
+    return
+  }
 
-  if (!evento || provas.length === 0 || evento.estado !== 'aberto') {
-    if (btnAdicionar) btnAdicionar.style.display = 'none'
-    if (submitBtn) {
-      submitBtn.disabled = true
-      submitBtn.style.opacity = '0.6'
-      submitBtn.textContent = evento?.estado === 'brevemente' ? 'Inscrições brevemente disponíveis' : 'Inscrições indisponíveis'
-    }
+  if (tituloEvento) tituloEvento.textContent = evento.titulo || 'Evento'
+
+  if (provas.length === 0 || evento.estado !== 'aberto') {
+    const [titulo, texto] = {
+      brevemente: ['Inscrições ainda não abertas', 'As inscrições para este evento abrem em breve.'],
+      concluido: ['Evento já realizado', 'Este evento já se realizou, por isso não aceita inscrições.'],
+      cancelado: ['Evento cancelado', 'Este evento foi cancelado, por isso não aceita inscrições.']
+    }[evento.estado] || ['Inscrições fechadas', 'Este evento não está a aceitar inscrições.']
+    const pagina = evento.estado === 'concluido' ? 'evento-passado.html' : 'evento-futuro.html'
+    mostrarAvisoPagina(titulo, `${evento.titulo}. ${texto}`, `${pagina}?evento=${encodeURIComponent(evento.slug)}`, 'Ver o evento')
     return
   }
 
@@ -896,6 +902,12 @@ async function configurarEventoPublico(api) {
 
   if (!evento) return
 
+  // A vista inscritos_publicos só devolve nomes nestes estados.
+  if (!['aberto', 'fechado'].includes(evento.estado)) {
+    document.querySelector('.participants-section')?.remove()
+    return
+  }
+
   const [{ data: inscritos, error }, { data: provas }] = await Promise.all([
     api.getInscritosConfirmados(evento.id),
     api.getProvasEvento(evento.id)
@@ -946,6 +958,10 @@ async function configurarEventoPublico(api) {
   }
 }
 
+function mostrarInscricaoNaoEncontrada() {
+  mostrarAvisoPagina('Inscrição não encontrada', 'O link pode estar incompleto. Se já se inscreveu, abra o link que recebeu por email. Se não o encontrar, fale connosco.', 'suporte.html', 'Pedir ajuda')
+}
+
 async function configurarPagamentoEvento(api) {
   if (!isPagina('pagamento-evento.html')) return
   configurarAjudasPagamento()
@@ -953,7 +969,10 @@ async function configurarPagamentoEvento(api) {
 
   const params = new URLSearchParams(window.location.search)
   const token = params.get('token') || sessionStorage.getItem('usga_inscricao_evento_token')
-  if (!token) return
+  if (!token) {
+    mostrarInscricaoNaoEncontrada()
+    return
+  }
 
   const valorEl = document.getElementById('valorPagar')
   const eventoEl = document.getElementById('nomeEvento')
@@ -975,22 +994,7 @@ async function configurarPagamentoEvento(api) {
     } else {
       const { data: estadoData, error: estadoError } = await api.getEstadoInscricao(token)
       if (estadoError || !estadoData) {
-        if (valorEl) valorEl.textContent = 'A carregar...'
-        if (eventoEl) eventoEl.textContent = 'Evento não encontrado'
-        if (inscritoEl) inscritoEl.textContent = '-'
-        if (estadoEl) estadoEl.textContent = '-'
-        if (referenciaEl) referenciaEl.textContent = '-'
-
-        if (comprovativoForm) {
-          comprovativoForm.querySelectorAll('input, button').forEach(i => i.disabled = true)
-          if (mensagemBox) {
-            mensagemBox.style.display = 'block'
-            mensagemBox.style.background = '#fee2e2'
-            mensagemBox.style.border = '1px solid #fca5a5'
-            mensagemBox.style.color = '#991b1b'
-            mensagemBox.textContent = 'Não foi possível localizar a inscrição. Verifique o código e tente novamente.'
-          }
-        }
+        mostrarInscricaoNaoEncontrada()
         return
       }
       dataToUse = estadoData
@@ -1036,7 +1040,7 @@ async function configurarPagamentoEvento(api) {
     if (inscritoEl) {
       if (grupo && grupo.length > 0) {
         inscritoEl.innerHTML = grupo
-          .map(g => `${escapeHtml(g.nome)}${g.prova_nome ? ` <small style="font-weight:400;color:#777;">(${escapeHtml(g.prova_nome)})</small>` : ''}`)
+          .map(g => `${escapeHtml(g.nome)}${g.prova_nome ? ` <small style="font-weight:400;color:#666;">(${escapeHtml(g.prova_nome)})</small>` : ''}`)
           .join('<br>')
       } else {
         inscritoEl.textContent = nome
@@ -1330,6 +1334,31 @@ function estadoQuotaLabel(estado) {
   return labels[estado] || estado
 }
 
+// Evento ou inscrição sem nada para mostrar: troca o conteúdo da página por um
+// aviso com um caminho a seguir.
+function mostrarAvisoPagina(titulo, texto, href, rotulo) {
+  const main = document.querySelector('main')
+  const [hero, ...resto] = main.querySelectorAll(':scope > section')
+  resto.forEach(seccao => seccao.remove())
+  hero.querySelector('.hero-content').innerHTML = `<h1>${escapeHtml(titulo)}</h1>`
+  main.insertAdjacentHTML('beforeend', `
+    <section class="contact-section">
+      <div class="container" style="max-width: 800px;">
+        <div class="proximos-eventos-vazio">
+          <p style="margin-bottom: 20px;">${escapeHtml(texto)}</p>
+          <a href="${escapeHtml(href)}" class="btn btn-primary">${escapeHtml(rotulo)}</a>
+        </div>
+      </div>
+    </section>`)
+  document.title = `${titulo} - USGA`
+  document.getElementById('ctaComprovativoMobile')?.remove()
+  document.body.classList.remove('com-cta-mobile')
+}
+
+function mostrarEventoNaoEncontrado() {
+  mostrarAvisoPagina('Evento não encontrado', 'O link pode estar incompleto ou o evento já não está disponível.', 'eventos.html', 'Ver eventos')
+}
+
 async function carregarEventoAtual(api) {
   const slug = getSlugEventoAtual()
   const { data } = await api.getEvento(slug)
@@ -1421,7 +1450,7 @@ function renderCardEvento(ev, destino) {
       </div>
       <div class="project-info">
         <h3>${escapeHtml(ev.titulo)}</h3>
-        <small style="color:#777;">${dataFmt}</small>
+        <small style="color:#666;">${dataFmt}</small>
         <p style="margin-top:8px;color:#555;">${escapeHtml((ev.descricao_curta || '').slice(0,120))}</p>
       </div>
     </a>
@@ -1456,8 +1485,13 @@ async function configurarDetalheEvento(api) {
 
   const evento = await carregarEventoAtual(api)
   if (!evento) {
-    document.getElementById('heroTitulo') && (document.getElementById('heroTitulo').textContent = 'Evento não encontrado')
-    document.getElementById('heroSubtitulo') && (document.getElementById('heroSubtitulo').textContent = '')
+    mostrarEventoNaoEncontrado()
+    return
+  }
+
+  // Os emails apontam sempre para evento-futuro.html, mesmo depois do evento.
+  if (evento.estado === 'concluido' && isPagina('evento-futuro.html')) {
+    window.location.replace(`evento-passado.html?evento=${encodeURIComponent(evento.slug)}`)
     return
   }
 
@@ -1564,7 +1598,7 @@ async function configurarDetalheEvento(api) {
     const resultados = documentos.filter(d => d.seccao === 'resultados')
     listaResultados.innerHTML = resultados.length > 0
       ? renderDocumentosPorProva(resultados, provas)
-      : '<p style="color:#999;">Os resultados e documentos deste evento ainda não foram publicados.</p>'
+      : '<p style="color:#666;">Os resultados e documentos deste evento ainda não foram publicados.</p>'
   }
 
   // If future event page: add inscription button if estado is 'aberto'

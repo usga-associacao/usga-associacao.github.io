@@ -19,7 +19,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="pt_PT">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="css/style.css?v=20261125">
+    <link rel="stylesheet" href="css/style.css?v=20261231">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
@@ -106,7 +106,7 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=20261125"></script>
+    <script src="js/main.js?v=20261231"></script>
     <script type="module">
         import { getEstadoInscricao, formatarData } from './js/supabase.js'
 
@@ -185,33 +185,33 @@
 
                 <div style="background: #fff; border: 1px solid #eee; border-radius: 8px; overflow: hidden;">
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f5f5f5;">
-                        <span style="color: #888; font-size: 14px;">Nome</span>
+                        <span style="color: #666; font-size: 14px;">Nome</span>
                         <span style="font-weight: 700;">${escapeHtml(data.nome)}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f5f5f5;">
-                        <span style="color: #888; font-size: 14px;">Evento</span>
+                        <span style="color: #666; font-size: 14px;">Evento</span>
                         <span style="font-weight: 700;">${data.evento_titulo}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f5f5f5;">
-                        <span style="color: #888; font-size: 14px;">Data de inscrição</span>
+                        <span style="color: #666; font-size: 14px;">Data de inscrição</span>
                         <span style="font-weight: 700;">${formatarData(data.data_inscricao)}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #f5f5f5;">
-                        <span style="color: #888; font-size: 14px;">Pagamento</span>
+                        <span style="color: #666; font-size: 14px;">Pagamento</span>
                         <span style="font-weight: 700; color: ${pcfg.cor};">${pcfg.texto}</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px;">
-                        <span style="color: #888; font-size: 14px;">Dorsal</span>
+                        <span style="color: #666; font-size: 14px;">Dorsal</span>
                         <span style="font-weight: 700;">${data.dorsal || 'A atribuir'}</span>
                     </div>
                     ${data.data_confirmacao ? `
                     <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #f5f5f5;">
-                        <span style="color: #888; font-size: 14px;">Data de confirmação</span>
+                        <span style="color: #666; font-size: 14px;">Data de confirmação</span>
                         <span style="font-weight: 700; color: #166534;">${formatarData(data.data_confirmacao)}</span>
                     </div>` : ''}
                 </div>
 
-                <p style="text-align: center; margin-top: 20px; font-size: 13px; color: #999;">
+                <p style="text-align: center; margin-top: 20px; font-size: 13px; color: #666;">
                     Guarde o seu código de inscrição para consultas futuras.
                 </p>`
         }
