@@ -1,7 +1,7 @@
 // USGA - cliente Supabase e funcoes de dados.
 // Este ficheiro deve ser importado em scripts type="module".
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0'
 
 const SUPABASE_URL = 'https://klgfzahyvngfgxzfninp.supabase.co'
 const SUPABASE_KEY = 'sb_publishable__4uHc3UFsqLKqz45B-510A_PGXY2wrs'

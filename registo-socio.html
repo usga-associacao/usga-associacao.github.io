@@ -19,7 +19,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="pt_PT">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="css/style.css?v=20261231">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20261232">
 </head>
 <body class="home-page">
 
@@ -71,22 +74,22 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="nome">Nome Próprio *</label>
-                                <input type="text" id="nome" name="nome" required>
+                                <input type="text" id="nome" autocomplete="given-name" name="nome" required>
                             </div>
                             <div class="form-group">
                                 <label for="apelido">Apelido *</label>
-                                <input type="text" id="apelido" name="apelido" required>
+                                <input type="text" id="apelido" autocomplete="family-name" name="apelido" required>
                             </div>
                         </div>
 
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="nascimento">Data de Nascimento *</label>
-                                <input type="date" id="nascimento" name="nascimento" required>
+                                <input type="date" id="nascimento" autocomplete="bday" name="nascimento" required>
                             </div>
                             <div class="form-group">
                                 <label for="cidade">Cidade *</label>
-                                <input type="text" id="cidade" name="cidade" required>
+                                <input type="text" id="cidade" autocomplete="address-level2" name="cidade" required>
                             </div>
                         </div>
 
@@ -112,18 +115,18 @@
                             </div>
                             <div class="form-group">
                                 <label for="nif">NIF *</label>
-                                <input type="number" id="nif" name="nif" placeholder="000 000 000" required>
+                                <input type="text" inputmode="numeric" pattern="[0-9 ]+" title="Só números" id="nif" name="nif" placeholder="000 000 000" required>
                             </div>
                         </div>
 
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="telefone">Telefone / Telemóvel *</label>
-                                <input type="tel" id="telefone" name="telefone" required>
+                                <input type="tel" id="telefone" autocomplete="tel" name="telefone" required>
                             </div>
                             <div class="form-group">
                                 <label for="email">Email *</label>
-                                <input type="email" id="email" name="email" required>
+                                <input type="email" id="email" autocomplete="email" name="email" required>
                             </div>
                         </div>
 
@@ -164,7 +167,7 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=20261231"></script>
+    <script src="js/main.js?v=20261232"></script>
     <script>
         if (new URLSearchParams(window.location.search).get('motivo') === 'estatutos') {
             const msg = document.getElementById('mensagem')

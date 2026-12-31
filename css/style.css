@@ -79,6 +79,23 @@ button.btn:not(.btn-small) {
     padding: 14px 32px;
 }
 
+.hero-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+}
+
+.btn-hero-secundario {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+}
+
+.btn-hero-secundario:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
 .btn-small {
     padding: 8px 16px;
     font-size: 14px;
@@ -1425,6 +1442,8 @@ body:has(.hero-mountain-edge) {
 }
 
 .proximos-eventos-vazio {
+    grid-column: 1 / -1; /* ocupa a linha toda, em grelha ou em faixa */
+    flex: 1;
     background: #fff;
     border: 1px dashed var(--border-color);
     border-radius: 14px;
@@ -1471,6 +1490,7 @@ body:has(.hero-mountain-edge) {
 .project-estado-badge.estado-aberto { background: var(--accent-light); color: var(--accent-dark); }
 .project-estado-badge.estado-brevemente { background: #ede9fe; color: #5b21b6; }
 .project-estado-badge.estado-fechado { background: #f3f4f6; color: #4b5563; }
+.project-estado-badge.estado-concluido { background: var(--accent-dark); color: #fff; }
 .project-estado-badge.estado-cancelado { background: #fee2e2; color: #991b1b; }
 
 /* Evento sem imagem: fundo verde com o logótipo, em vez de um quadrado vazio */
