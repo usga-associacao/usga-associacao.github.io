@@ -19,7 +19,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="pt_PT">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="css/style.css?v=20261231">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20261232">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         .event-card-link:hover > div {
@@ -102,7 +105,7 @@
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label>Telemóvel</label>
-                                    <input type="text" id="inputTelefone" disabled style="background: #f9f9f9;">
+                                    <input type="text" id="inputTelefone" autocomplete="tel" disabled style="background: #f9f9f9;">
                                 </div>
                                 <div class="form-group">
                                     <label>NIF</label>
@@ -112,11 +115,11 @@
                             <div class="form-grid">
                                 <div class="form-group">
                                     <label>Data de Nascimento</label>
-                                    <input type="date" id="inputDataNascimento" disabled style="background: #f9f9f9;">
+                                    <input type="date" id="inputDataNascimento" autocomplete="bday" disabled style="background: #f9f9f9;">
                                 </div>
                                 <div class="form-group">
                                     <label>Cidade</label>
-                                    <input type="text" id="inputCidade" disabled style="background: #f9f9f9;">
+                                    <input type="text" id="inputCidade" autocomplete="address-level2" disabled style="background: #f9f9f9;">
                                 </div>
                             </div>
                             <div id="botoesEdicao" style="display:none; gap: 10px; margin-top: 10px;">
@@ -192,6 +195,6 @@
         </div>
     </footer>
 
-    <script src="js/main.js?v=20261231"></script>
+    <script src="js/main.js?v=20261232"></script>
 </body>
 </html>

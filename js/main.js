@@ -205,6 +205,10 @@ async function configurarTodosEventos(api) {
   }
 
   if (!data || data.length === 0) {
+    if (isPagina('todos-eventos-futuros.html')) {
+      grid.innerHTML = AVISO_SEM_EVENTOS
+      return
+    }
     grid.innerHTML = ''
     if (noResults) noResults.style.display = 'block'
     return
@@ -219,6 +223,9 @@ function configurarLogin(api) {
   if (!loginForm || !api) return
 
   mostrarMensagemQuery(loginForm)
+  if (new URLSearchParams(window.location.search).get('redirect') === 'estatutos.html') {
+    mostrarMensagem(loginForm, 'Os estatutos estão reservados a sócios. Entre na sua conta para os ler.', 'sucesso')
+  }
 
   loginForm.addEventListener('submit', async function (event) {
     event.preventDefault()
@@ -360,7 +367,7 @@ function configurarPedidoSocio(api) {
       sexo: form.sexo.value,
       localidade: form.localidade.value.trim(),
       cc: form.cc.value.trim(),
-      nif: form.nif.value.trim(),
+      nif: form.nif.value.replace(/\s/g, ''),
       telefone: form.telefone.value.trim(),
       email: form.email.value.trim()
     }
@@ -809,6 +816,11 @@ async function configurarInscricaoEvento(api) {
       renumerar()
       atualizarTotal()
     })
+    // Só no primeiro: nos seguintes o browser repetiria os dados da mesma pessoa.
+    if (uid === 1) {
+      bloco.querySelector('[data-campo="nome"]').autocomplete = 'name'
+      bloco.querySelector('[data-campo="nascimento"]').autocomplete = 'bday'
+    }
     lista.appendChild(bloco)
     renumerar()
     atualizarTotal()
@@ -838,7 +850,7 @@ async function configurarInscricaoEvento(api) {
       evento_id: evento.id,
       email: form.email.value.trim(),
       telefone: form.telefone.value.trim(),
-      nif: form.nif.value.trim(),
+      nif: form.nif.value.replace(/\s/g, ''),
       pedido_fatura: form.pedido_fatura.checked,
       participantes: blocos.map((bloco, indice) => ({
         nome: campo(bloco, 'nome'),
@@ -1409,8 +1421,7 @@ async function configurarListaEventos(api) {
   if (errF) {
     futureWrap.innerHTML = '<p>Erro ao carregar eventos futuros.</p>'
   } else if (!futuros || futuros.length === 0) {
-    futureWrap.innerHTML = ''
-    noFuture.style.display = 'block'
+    futureWrap.innerHTML = AVISO_SEM_EVENTOS
   } else {
     noFuture.style.display = 'none'
     futureWrap.innerHTML = futuros.map(ev => renderCardEvento(ev, 'evento-futuro.html')).join('')
@@ -1431,7 +1442,8 @@ const ESTADOS_CARTAO = {
   aberto: { texto: 'Inscrições abertas', classe: 'estado-aberto' },
   brevemente: { texto: 'Brevemente', classe: 'estado-brevemente' },
   fechado: { texto: 'Inscrições fechadas', classe: 'estado-fechado' },
-  cancelado: { texto: 'Cancelado', classe: 'estado-cancelado' }
+  cancelado: { texto: 'Cancelado', classe: 'estado-cancelado' },
+  concluido: { texto: 'Realizado', classe: 'estado-concluido' }
 }
 
 function renderCardEvento(ev, destino) {
@@ -1440,8 +1452,7 @@ function renderCardEvento(ev, destino) {
   const dataBadge = ev.data_evento ? new Date(ev.data_evento).toLocaleDateString('pt-PT', { day:'2-digit', month:'short' }).toUpperCase() : ''
   const slug = ev.slug || ''
   const pagina = destino || 'evento-futuro.html'
-  // O estado só interessa nos eventos que ainda vão acontecer.
-  const estado = pagina === 'evento-futuro.html' ? ESTADOS_CARTAO[ev.estado] : null
+  const estado = ESTADOS_CARTAO[ev.estado]
   return `
     <a href="${pagina}?evento=${encodeURIComponent(slug)}" class="project-card">
       <div class="project-image${imagem ? '' : ' sem-imagem'}"${imagem ? ` style="background-image: url('${escapeHtml(imagem)}');"` : ''}>
@@ -1457,6 +1468,12 @@ function renderCardEvento(ev, destino) {
   `
 }
 
+const AVISO_SEM_EVENTOS = `
+  <div class="proximos-eventos-vazio">
+    <p><strong>Novos eventos em breve.</strong></p>
+    <p>Acompanhe as novidades no nosso <a href="https://www.facebook.com/share/1Bium9wSUh/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a> e <a href="https://www.instagram.com/usga_associacao?igsh=cmhpNHltaDZwd2dt" target="_blank" rel="noopener">Instagram</a>.</p>
+  </div>`
+
 // Página inicial: os 3 próximos eventos (sem os cancelados).
 async function configurarProximosEventosHome(api) {
   const lista = document.getElementById('proximosEventosHome')
@@ -1467,11 +1484,7 @@ async function configurarProximosEventosHome(api) {
 
   if (error || proximos.length === 0) {
     lista.classList.remove('projects-grid-3')
-    lista.innerHTML = `
-      <div class="proximos-eventos-vazio">
-        <p><strong>Novos eventos em breve.</strong></p>
-        <p>Acompanhe as novidades no nosso <a href="https://www.facebook.com/share/1Bium9wSUh/?mibextid=wwXIfr" target="_blank" rel="noopener">Facebook</a> e <a href="https://www.instagram.com/usga_associacao?igsh=cmhpNHltaDZwd2dt" target="_blank" rel="noopener">Instagram</a>.</p>
-      </div>`
+    lista.innerHTML = AVISO_SEM_EVENTOS
     return
   }
 

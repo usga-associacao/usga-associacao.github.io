@@ -145,9 +145,27 @@ async function registarLog(supabase: ReturnType<typeof createClient>, tipo: stri
   })
 }
 
-async function processarInscricao(supabase: ReturnType<typeof createClient>, body: Record<string, string>): Promise<Response> {
+async function chamadorEhAdmin(req: Request, supabase: ReturnType<typeof createClient>): Promise<boolean> {
+  const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '')
+  const { data } = await createClient(SUPABASE_URL, ANON_KEY).auth.getUser(jwt)
+  if (!data?.user) return false
+  const { data: chamador } = await supabase.from('utilizadores').select('role').eq('id', data.user.id).single()
+  return chamador?.role === 'admin'
+}
+
+async function processarInscricao(req: Request, supabase: ReturnType<typeof createClient>, body: Record<string, string>): Promise<Response> {
   const tipo = body.tipo
   const inscricaoId = body.inscricao_id
+
+  if (!['pendente', 'confirmada', 'rejeitada'].includes(tipo)) return jsonResponse({ ok: false, error: 'Tipo desconhecido' }, 400)
+
+  // Sem ser admin só se pode pedir o email inicial, e uma única vez por inscrição.
+  // shortcut: dois pedidos no mesmo instante ainda podem passar os dois; se acontecer, usar um índice único.
+  if (!(await chamadorEhAdmin(req, supabase))) {
+    if (tipo !== 'pendente') return jsonResponse({ ok: false, error: 'Sem permissão' }, 403)
+    const { count } = await supabase.from('logs_email').select('*', { count: 'exact', head: true }).eq('inscricao_id', inscricaoId).eq('estado', 'enviado')
+    if (count) return jsonResponse({ ok: false, error: 'Email já enviado' }, 429)
+  }
 
   const { data: inscricao, error: inscricaoErr } = await supabase
     .from('inscricoes_evento')
@@ -241,7 +259,7 @@ async function processarSuporte(supabase: ReturnType<typeof createClient>, body:
 
   const { data: mensagem, error: mensagemErr } = await supabase
     .from('mensagens_suporte')
-    .select('nome, email, assunto, mensagem')
+    .select('nome, email, assunto, mensagem, created_at')
     .eq('id', mensagemId)
     .single()
 
@@ -253,6 +271,11 @@ async function processarSuporte(supabase: ReturnType<typeof createClient>, body:
   const smtp = await obterConfigSmtp(supabase)
   const destino = smtp.associacao_email_principal || 'usga.associacao@gmail.com'
   const assunto = `Novo pedido de suporte: ${mensagem.assunto}`
+
+  // Cada mensagem só segue uma vez, mesmo que o pedido seja repetido.
+  const { count } = await supabase.from('logs_email').select('*', { count: 'exact', head: true }).eq('tipo', 'suporte').eq('estado', 'enviado').eq('assunto', assunto).gte('created_at', mensagem.created_at)
+  if (count) return jsonResponse({ ok: false, error: 'Email já enviado' }, 429)
+
   const corpo = `Nome: ${mensagem.nome}\nEmail: ${mensagem.email}\n\nMensagem:\n${mensagem.mensagem}`
 
   if (!smtpConfigurado(smtp)) {
@@ -554,7 +577,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY)
   const categoria = body.categoria
 
-  if (categoria === 'inscricao') return processarInscricao(supabase, body)
+  if (categoria === 'inscricao') return processarInscricao(req, supabase, body)
   if (categoria === 'suporte') return processarSuporte(supabase, body)
   if (categoria === 'aniversario') return processarAniversario(req, supabase, body)
   if (categoria === 'fatura') return processarFatura(req, supabase, body)
