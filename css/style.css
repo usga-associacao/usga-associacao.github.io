@@ -818,7 +818,7 @@ body:has(.hero-mountain-edge) {
     margin-bottom: 40px;
 }
 
-.info-card h3 {
+.info-card h2 {
     font-size: 18px;
     margin-bottom: 10px;
     color: var(--primary-color);
@@ -844,7 +844,7 @@ body:has(.hero-mountain-edge) {
     margin-bottom: 40px;
 }
 
-.footer-col h4 {
+.footer-col h2 {
     margin-bottom: 20px;
     font-size: 16px;
 }
@@ -1088,12 +1088,12 @@ body:has(.hero-mountain-edge) {
     flex-direction: column;
     justify-content: center;
     gap: 5px;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 4px;
+    padding: 8px;
 }
 
 .nav-toggle span {
@@ -1118,7 +1118,7 @@ body:has(.hero-mountain-edge) {
 
     .nav-toggle {
         display: flex;
-        margin: 0 0 0 -4px;
+        margin: 0 0 0 -8px;
         justify-self: start;
     }
 
@@ -1385,9 +1385,22 @@ body:has(.hero-mountain-edge) {
     margin-bottom: 24px;
 }
 
-.documentos-grupo h4 {
+.documentos-grupo h3 {
     font-size: 15px;
     margin-bottom: 10px;
+}
+
+/* Títulos das secções na página do evento */
+.content-col h2 {
+    font-size: 1.17em;
+}
+
+.so-leitor-ecra {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
 .documentos-lista {
@@ -1417,6 +1430,7 @@ body:has(.hero-mountain-edge) {
     width: 26px;
     text-align: center;
     flex-shrink: 0;
+    color: var(--accent-color);
 }
 
 .documentos-lista a:hover {
